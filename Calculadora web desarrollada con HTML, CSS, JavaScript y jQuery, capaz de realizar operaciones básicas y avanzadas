@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Avanzada con jQuery</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+background-color: #1e1e2f;
+display: flex;
+justify-content: center;
+margin-top: 50px;
+}
+.calculadora {
+background-color: #ffffff;
+padding: 20px;
+border-radius: 15px;
+width: 360px;
+box-shadow: 0 0 15px rgba(0,0,0,0.4);
+}
+h2 {
+text-align: center;
+color: #4CAF50;
+}
+input, select, button {
+width: 100%;
+padding: 10px;
+margin-top: 10px;
+font-size: 16px;
+border-radius: 8px;
+
+border: 1px solid #ccc;
+}
+button {
+cursor: pointer;
+border: none;
+color: white;
+transition: background-color 0.3s ease;
+}
+#btnCalcular { background-color: #7c3aed; }
+#btnCalcular:hover { background-color: #5b21b6; }
+
+#btnLimpiar { background-color: #f97316; }
+#btnLimpiar:hover { background-color: #c2410c; }
+
+#btnBorrarHistorial { background-color: #0f766e; }
+#btnBorrarHistorial:hover { background-color: #134e4a; }
+
+#resultado {
+margin-top: 15px;
+font-weight: bold;
+text-align: center;
+font-size: 18px;
+color: #333;
+}
+#historial {
+margin-top: 20px;
+}
+#historial h3 {
+color: #2196F3;
+}
+#historial ul {
+
+padding-left: 20px;
+color: #555;
+}
+</style>
+</head>
+<body>
+<div class="calculadora">
+<h2>Calculadora Avanzada</h2>
+<input type="number" id="numero1" placeholder="Ingrese el primer número">
+<input type="number" id="numero2" placeholder="Ingrese el segundo número">
+<select id="operacion">
+<option value="+">Suma (+)</option>
+<option value="-">Resta (-)</option>
+<option value="*">Multiplicación (×)</option>
+<option value="/">División (÷)</option>
+<option value="sqrt">Raíz cuadrada (√)</option>
+<option value="pow">Potencia (^)</option>
+<option value="%">Porcentaje (%)</option>
+</select>
+<button id="btnCalcular">Calcular</button>
+<button id="btnLimpiar">Limpiar</button>
+<button id="btnBorrarHistorial">Borrar Historial</button>
+<div id="resultado"></div>
+<div id="historial">
+<h3>Historial</h3>
+<ul id="listaHistorial"></ul>
+</div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+let historial = [];
+
+function mostrarHistorial() {
+$("#listaHistorial").empty();
+$.each(historial, function(i, item) {
+$("#listaHistorial").append("<li>" + item + "</li>");
+});
+}
+
+$("#btnCalcular").on("click", function() {
+let numero1 = parseFloat($("#numero1").val());
+let numero2 = parseFloat($("#numero2").val());
+let operacion = $("#operacion").val();
+let resultado;
+
+if (isNaN(numero1) && operacion !== "sqrt") {
+$("#resultado").text("Por favor ingrese el primer número.");
+return;
+}
+if ((isNaN(numero2) && operacion !== "sqrt")) {
+$("#resultado").text("Por favor ingrese el segundo número.");
+return;
+}
+
+switch (operacion) {
+case "+": resultado = numero1 + numero2; break;
+case "-": resultado = numero1 - numero2; break;
+case "*": resultado = numero1 * numero2; break;
+case "/":
+if (numero2 === 0) {
+
+$("#resultado").text("Error: no se puede dividir por cero.");
+return;
+}
+resultado = numero1 / numero2;
+break;
+case "sqrt":
+resultado = Math.sqrt(numero1);
+break;
+case "pow":
+resultado = Math.pow(numero1, numero2);
+break;
+case "%":
+resultado = (numero1 * numero2) / 100;
+break;
+default:
+$("#resultado").text("Operación no válida.");
+return;
+}
+
+resultado = parseFloat(resultado.toFixed(2));
+$("#resultado").text("Resultado: " + resultado);
+
+let operacionTexto;
+if (operacion === "sqrt") {
+operacionTexto = "√" + numero1 + " = " + resultado;
+} else if (operacion === "%") {
+operacionTexto = numero2 + "% de " + numero1 + " = " + resultado;
+} else {
+operacionTexto = numero1 + " " + operacion + " " + numero2 + " = " + resultado;
+}
+
+historial.unshift(operacionTexto);
+if (historial.length > 5) historial.pop();
+mostrarHistorial();
+});
+
+$("#btnLimpiar").on("click", function() {
+$("#numero1, #numero2").val("");
+$("#resultado").text("");
+});
+
+$("#btnBorrarHistorial").on("click", function() {
+historial = [];
+mostrarHistorial();
+});
+</script>
+</body>
+</html>
